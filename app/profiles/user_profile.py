@@ -1,26 +1,25 @@
 USER_PROFILE = {
-    "name": "Dave",
-    "title": "AI Engineer & Researcher",
-    "background": "Experienced AI engineer with deep interest in practical AI applications, research breakthroughs, and production-ready systems",
+    "name": "Debasmita",
+    "title": "AI Student & Developer",
+    "background": "Computer science student interested in learning AI, machine learning, and building real-world AI projects",
     "interests": [
         "Large Language Models (LLMs) and their applications",
-        "Retrieval-Augmented Generation (RAG) systems",
         "AI agent architectures and frameworks",
-        "Multimodal AI and vision-language models",
-        "AI safety and alignment research",
-        "Production AI systems and MLOps",
+        "Machine Learning fundamentals and tutorials",
+        "Python programming and AI tools",
+        "Free and open source AI tools",
+        "Beginner friendly AI projects",
         "Real-world AI applications and case studies",
         "Technical tutorials and implementation guides",
-        "Research papers with practical implications",
-        "AI infrastructure and scaling challenges"
+        "AI news and latest developments",
+        "AI infrastructure and deployment"
     ],
     "preferences": {
         "prefer_practical": True,
-        "prefer_technical_depth": True,
+        "prefer_technical_depth": False,
         "prefer_research_breakthroughs": True,
-        "prefer_production_focus": True,
+        "prefer_production_focus": False,
         "avoid_marketing_hype": True
     },
-    "expertise_level": "Advanced"
+    "expertise_level": "Intermediate"
 }
-

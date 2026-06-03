@@ -1,6 +1,7 @@
 import os
+import json
 from typing import List
-from openai import OpenAI
+from groq import Groq
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
@@ -36,13 +37,14 @@ Scoring Guidelines:
 - 3.0-4.9: Somewhat relevant, limited alignment, lower value
 - 0.0-2.9: Low relevance, minimal alignment, little value
 
-Rank articles from most relevant (rank 1) to least relevant. Ensure each article has a unique rank."""
+IMPORTANT: Respond ONLY with a JSON object in this exact format:
+{"articles": [{"digest_id": "...", "relevance_score": 8.5, "rank": 1, "reasoning": "..."}]}"""
 
 
 class CuratorAgent:
     def __init__(self, user_profile: dict):
-        self.client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-        self.model = "gpt-4.1"
+        self.client = Groq(api_key=os.getenv("OPENAI_API_KEY"))
+        self.model = "llama-3.3-70b-versatile"
         self.user_profile = user_profile
         self.system_prompt = self._build_system_prompt()
 
@@ -50,7 +52,7 @@ class CuratorAgent:
         interests = "\n".join(f"- {interest}" for interest in self.user_profile["interests"])
         preferences = self.user_profile["preferences"]
         pref_text = "\n".join(f"- {k}: {v}" for k, v in preferences.items())
-        
+
         return f"""{CURATOR_PROMPT}
 
 User Profile:
@@ -67,29 +69,33 @@ Preferences:
     def rank_digests(self, digests: List[dict]) -> List[RankedArticle]:
         if not digests:
             return []
-        
+
         digest_list = "\n\n".join([
             f"ID: {d['id']}\nTitle: {d['title']}\nSummary: {d['summary']}\nType: {d['article_type']}"
             for d in digests
         ])
-        
+
         user_prompt = f"""Rank these {len(digests)} AI news digests based on the user profile:
 
 {digest_list}
 
-Provide a relevance score (0.0-10.0) and rank (1-{len(digests)}) for each article, ordered from most to least relevant."""
+Provide a relevance score (0.0-10.0) and rank (1-{len(digests)}) for each article."""
 
         try:
-            response = self.client.responses.parse(
+            response = self.client.chat.completions.create(
                 model=self.model,
-                instructions=self.system_prompt,
+                messages=[
+                    {"role": "system", "content": self.system_prompt},
+                    {"role": "user", "content": user_prompt}
+                ],
                 temperature=0.3,
-                input=user_prompt,
-                text_format=RankedDigestList
             )
-            
-            ranked_list = response.output_parsed
+
+            raw = response.choices[0].message.content
+            data = json.loads(raw)
+            ranked_list = RankedDigestList(**data)
             return ranked_list.articles if ranked_list else []
+
         except Exception as e:
             print(f"Error ranking digests: {e}")
             return []
